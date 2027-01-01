@@ -950,8 +950,7 @@
     };
 
     // Map Setup (CartoDB Voyager — no 403 block on GitHub Pages or local files)
-    const map = L.map('map').setView([15.8497, 74.4977], 13);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+    const map = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
       maxZoom: 19,
       subdomains: 'abcd',
       attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
