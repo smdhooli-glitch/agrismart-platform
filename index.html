@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgriSmart • Crop Recommendation System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --primary: #15803d;
+      --primary-dark: #0f5132;
+      --primary-soft: #dcfce7;
+      --accent: #eab308;
+      --bg-grad: linear-gradient(135deg, #ecfdf5 0%, #f0f9ff 50%, #fefce8 100%);
+      --card-bg: rgba(255, 255, 255, 0.88);
+      --border: rgba(21, 128, 61, 0.14);
+      --text: #0f172a;
+      --muted: #475569;
+      --shadow: 0 12px 32px rgba(15, 81, 50, 0.08);
+    }
+
+    * { box-sizing: border-box; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg-grad);
+      color: var(--text);
+      padding-bottom: 40px;
+    }
+
+    /* Hero Header */
+    header {
+      background: linear-gradient(120deg, #064e3b 0%, #15803d 60%, #16a34a 100%);
+      color: white;
+      padding: 20px 24px;
+      box-shadow: 0 8px 24px rgba(6, 78, 59, 0.22);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.18);
+      backdrop-filter: blur(8px);
+      display: grid; place-items: center;
+      font-size: 1.5rem;
+      border: 1px solid rgba(255,255,255,0.3);
+    }
+    header h1 { margin: 0; font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; }
+    header p { margin: 2px 0 0; font-size: 0.85rem; opacity: 0.9; }
+
+    /* Segmented Language Switcher */
+    .lang-switcher {
+      display: flex;
+      background: rgba(0, 0, 0, 0.18);
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+    .lang-btn {
+      background: transparent;
+      color: rgba(255,255,255,0.9);
+      border: none;
+      padding: 7px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: all 0.2s ease;
+    }
+    .lang-btn.active {
+      background: white;
+      color: var(--primary-dark);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+
+    /* Main Grid */
+    .container {
+      max-width: 1120px;
+      margin: 28px auto 0;
+      padding: 0 18px;
+      display: grid;
+      grid-template-columns: 1.05fr 1.15fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .container { grid-template-columns: 1fr; }
+    }
+
+    .glass-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      border-radius: 20px;
+      padding: 24px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+    .card-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 0 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    }
+    .card-title h2 { margin: 0; font-size: 1.12rem; font-weight: 700; color: var(--primary-dark); }
+    .status-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      padding: 4px 10px;
+      border-radius: 99px;
+    }
+
+    /* Sliders */
+    .field { margin-bottom: 22px; }
+    .field-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .val-badge {
+      background: var(--primary-dark);
+      color: white;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      min-width: 58px;
+      text-align: center;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      border-radius: 99px;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].ph-slider {
+      background: linear-gradient(90deg, #ef4444 0%, #f59e0b 28%, #22c55e 52%, #06b6d4 78%, #6366f1 100%);
+    }
+    input[type="range"].temp-slider {
+      background: linear-gradient(90deg, #3b82f6 0%, #22c55e 45%, #f59e0b 75%, #ef4444 100%);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: white;
+      border: 3px solid var(--primary-dark);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+    .scale-hints {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    /* Interactive Pill Grids */
+    .pill-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 8px;
+    }
+    .pill-option {
+      border: 1.5px solid #e2e8f0;
+      background: white;
+      border-radius: 12px;
+      padding: 10px 8px;
+      cursor: pointer;
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #334155;
+      transition: all 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .pill-option .emoji { font-size: 1.2rem; }
+    .pill-option:hover {
+      border-color: #86efac;
+      background: #f0fdf4;
+      transform: translateY(-1px);
+    }
+    .pill-option.selected {
+      border-color: var(--primary);
+      background: linear-gradient(135deg, #dcfce7 0%, #f0fdf4 100%);
+      color: var(--primary-dark);
+      box-shadow: 0 4px 12px rgba(21, 128, 61, 0.16);
+    }
+
+    /* Top 3 Result Cards */
+    .result-card {
+      background: white;
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      animation: fadeSlide 0.3s ease both;
+    }
+    .result-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(15, 81, 50, 0.1);
+    }
+    .result-card::before {
+      content: "";
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 6px;
+      background: #16a34a;
+    }
+    .result-card.rank-2::before { background: #f59e0b; }
+    .result-card.rank-3::before { background: #64748b; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .crop-identity { display: flex; align-items: center; gap: 12px; }
+    .crop-emoji {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      background: #f0fdf4;
+      display: grid; place-items: center;
+      font-size: 1.5rem;
+    }
+    .rank-2 .crop-emoji { background: #fffbeb; }
+    .rank-3 .crop-emoji { background: #f1f5f9; }
+    .rank-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--primary);
+      letter-spacing: 0.05em;
+    }
+    .rank-2 .rank-tag { color: #b45309; }
+    .rank-3 .rank-tag { color: #475569; }
+    .crop-name { margin: 2px 0 0; font-size: 1.1rem; font-weight: 800; color: #0f172a; }
+
+    .score-pill {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      background: #dcfce7;
+      padding: 6px 12px;
+      border-radius: 12px;
+    }
+    .rank-2 .score-pill { color: #92400e; background: #fef3c7; }
+    .rank-3 .score-pill { color: #334155; background: #e2e8f0; }
+
+    /* Match Bar */
+    .bar-track {
+      height: 8px;
+      background: #f1f5f9;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #16a34a, #4ade80);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .rank-2 .bar-fill { background: linear-gradient(90deg, #d97706, #fbbf24); }
+    .rank-3 .bar-fill { background: linear-gradient(90deg, #475569, #94a3b8); }
+
+    .meta-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .chip {
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: #f8fafc;
+      color: #334155;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+    }
+    .tip-box {
+      font-size: 0.85rem;
+      color: #1e293b;
+      background: #f0fdf4;
+      padding: 10px 12px;
+      border-radius: 10px;
+      line-height: 1.45;
+      margin: 0;
+    }
+    .rank-2 .tip-box { background: #fffbeb; }
+    .rank-3 .tip-box { background: #f8fafc; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">🌱</div>
+        <div>
+          <h1 id="titleText">AgriSmart Crop Advisor</h1>
+          <p id="subtitleText">Interactive soil & weather matching for smarter crop decisions</p>
+        </div>
+      </div>
+      <div class="lang-switcher">
+        <button class="lang-btn active" data-lang="en" onclick="setLanguage('en')">English</button>
+        <button class="lang-btn" data-lang="kn" onclick="setLanguage('kn')">ಕನ್ನಡ</button>
+        <button class="lang-btn" data-lang="hi" onclick="setLanguage('hi')">हिन्दी</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Input Controls -->
+    <section class="glass-card">
+      <div class="card-title">
+        <h2 id="inputHeading">Field Conditions</h2>
+        <span class="status-pill" id="liveTag">Live Scoring</span>
+      </div>
+
+      <div class="field">
+        <div class="field-header">
+          <span id="phLabel">Soil pH</span>
+          <span class="val-badge" id="phVal">6.5</span>
+        </div>
+        <input type="range" class="ph-slider" id="soilPh" min="4.5" max="9.0" step="0.1" value="6.5" oninput="updateLive()" />
+        <div class="scale-hints"><span>4.5 Acidic</span><span>6.5 Neutral</span><span>9.0 Alkaline</span></div>
+      </div>
+
+      <div class="field">
+        <div class="field-header">
+          <span id="tempLabel">Temperature</span>
+          <span class="val-badge" id="tempVal">26°C</span>
+        </div>
+        <input type="range" class="temp-slider" id="temp" min="10" max="45" step="1" value="26" oninput="updateLive()" />
+        <div class="scale-hints"><span>10°C Cool</span><span>26°C Ideal</span><span>45°C Hot</span></div>
+      </div>
+
+      <div class="field">
+        <div class="field-header"><span id="soilTypeLabel">Soil Type</span></div>
+        <div class="pill-grid" id="soilGrid"></div>
+      </div>
+
+      <div class="field">
+        <div class="field-header"><span id="waterLabel">Water Availability</span></div>
+        <div class="pill-grid" id="waterGrid"></div>
+      </div>
+
+      <div class="field" style="margin-bottom:0;">
+        <div class="field-header"><span id="seasonLabel">Growing Season</span></div>
+        <div class="pill-grid" id="seasonGrid"></div>
+      </div>
+    </section>
+
+    <!-- Results -->
+    <section class="glass-card">
+      <div class="card-title">
+        <h2 id="resultsHeading">Top 3 Recommended Crops</h2>
+        <span class="status-pill" id="matchBadge">Best Match</span>
+      </div>
+      <div id="resultsContainer"></div>
+    </section>
+  </main>
+
+  <script>
+    const state = {
+      lang: 'en',
+      soil: 'loamy',
+      water: 'medium',
+      season: 'kharif'
+    };
+
+    const i18n = {
+      en: {
+        title: "AgriSmart Crop Advisor",
+        subtitle: "Interactive soil & weather matching for smarter crop decisions",
+        inputHeading: "Field Conditions",
+        liveTag: "Live Scoring",
+        phLabel: "Soil pH",
+        tempLabel: "Temperature",
+        soilTypeLabel: "Soil Type",
+        waterLabel: "Water Availability",
+        seasonLabel: "Growing Season",
+        resultsHeading: "Top 3 Recommended Crops",
+        matchBadge: "Best Match",
+        rankLabels: ["Top Pick", "Strong Option", "Good Backup"],
+        idealPh: "pH",
+        idealTemp: "Temp",
+        soilTypes: {
+          black: { label: "Black", emoji: "⬛" },
+          red: { label: "Red", emoji: "🟥" },
+          loamy: { label: "Loamy", emoji: "🟫" },
+          clay: { label: "Clay", emoji: "🧱" },
+          sandy: { label: "Sandy", emoji: "🟨" }
+        },
+        waterLevels: {
+          low: { label: "Low (Rainfed)", emoji: "🌤️" },
+          medium: { label: "Medium", emoji: "💧" },
+          high: { label: "High", emoji: "🌊" }
+        },
+        seasons: {
+          kharif: { label: "Kharif", emoji: "🌧️" },
+          rabi: { label: "Rabi", emoji: "❄️" },
+          zaid: { label: "Zaid", emoji: "☀️" }
+        }
+      },
+      kn: {
+        title: "ಅಗ್ರಿಸ್ಮಾರ್ಟ್ ಬೆಳೆ ಸಲಹೆಗಾರ",
+        subtitle: "ಉತ್ತಮ ಬೆಳೆ ಆಯ್ಕೆಗಾಗಿ ಮಣ್ಣು ಮತ್ತು ಹವಾಮಾನ ಆಧಾರಿತ ಶಿಫಾರಸು",
+        inputHeading: "ಹೊಲದ ಪರಿಸ್ಥಿತಿಗಳು",
+        liveTag: "ನೇರ ಮೌಲ್ಯಮಾಪನ",
+        phLabel: "ಮಣ್ಣಿನ pH",
+        tempLabel: "ತಾಪಮಾನ",
+        soilTypeLabel: "ಮಣ್ಣಿನ ವಿಧ",
+        waterLabel: "ನೀರಿನ ಲಭ್ಯತೆ",
+        seasonLabel: "ಬೆಳೆ ಹಂಗಾಮು",
+        resultsHeading: "ಶಿಫಾರಸು ಮಾಡಲಾದ 3 ಬೆಳೆಗಳು",
+        matchBadge: "ಅತ್ಯುತ್ತಮ ಆಯ್ಕೆ",
+        rankLabels: ["ಮೊದಲ ಆಯ್ಕೆ", "ಉತ್ತಮ ಆಯ್ಕೆ", "ಪರ್ಯಾಯ ಆಯ್ಕೆ"],
+        idealPh: "pH",
+        idealTemp: "ತಾಪಮಾನ",
+        soilTypes: {
+          black: { label: "ಕಪ್ಪು ಮಣ್ಣು", emoji: "⬛" },
+          red: { label: "ಕೆಂಪು ಮಣ್ಣು", emoji: "🟥" },
+          loamy: { label: "ಗೋಡು ಮಣ್ಣು", emoji: "🟫" },
+          clay: { label: "ಜೇಡಿ ಮಣ್ಣು", emoji: "🧱" },
+          sandy: { label: "ಮರಳು ಮಣ್ಣು", emoji: "🟨" }
+        },
+        waterLevels: {
+          low: { label: "ಕಡಿಮೆ", emoji: "🌤️" },
+          medium: { label: "ಮಧ್ಯಮ", emoji: "💧" },
+          high: { label: "ಹೆಚ್ಚು", emoji: "🌊" }
+        },
+        seasons: {
+          kharif: { label: "ಮುಂಗಾರು", emoji: "🌧️" },
+          rabi: { label: "ಹಿಂಗಾರು", emoji: "❄️" },
+          zaid: { label: "ಬೇಸಿಗೆ", emoji: "☀️" }
+        }
+      },
+      hi: {
+        title: "एग्रीस्मार्ट फसल सलाहकार",
+        subtitle: "बेहतर फसल चुनाव के लिए मिट्टी और मौसम आधारित सटीक सुझाव",
+        inputHeading: "खेत की परिस्थितियाँ",
+        liveTag: "लाइव स्कोरिंग",
+        phLabel: "मिट्टी का pH",
+        tempLabel: "तापमान",
+        soilTypeLabel: "मिट्टी का प्रकार",
+        waterLabel: "पानी की उपलब्धता",
+        seasonLabel: "फसल का मौसम",
+        resultsHeading: "शीर्ष 3 अनुशंसित फसलें",
+        matchBadge: "सर्वश्रेष्ठ मिलान",
+        rankLabels: ["शीर्ष पसंद", "मजबूत विकल्प", "अच्छा विकल्प"],
+        idealPh: "pH",
+        idealTemp: "तापमान",
+        soilTypes: {
+          black: { label: "काली मिट्टी", emoji: "⬛" },
+          red: { label: "लाल मिट्टी", emoji: "🟥" },
+          loamy: { label: "दोमट मिट्टी", emoji: "🟫" },
+          clay: { label: "चिकनी मिट्टी", emoji: "🧱" },
+          sandy: { label: "बलुई मिट्टी", emoji: "🟨" }
+        },
+        waterLevels: {
+          low: { label: "कम", emoji: "🌤️" },
+          medium: { label: "मध्यम", emoji: "💧" },
+          high: { label: "अधिक", emoji: "🌊" }
+        },
+        seasons: {
+          kharif: { label: "खरीफ", emoji: "🌧️" },
+          rabi: { label: "रबी", emoji: "❄️" },
+          zaid: { label: "जायद", emoji: "☀️" }
+        }
+      }
+    };
+
+    const crops = [
+      {
+        emoji: "🌾", ph: [5.5, 7.0], temp: [22, 34], soils: ["clay", "loamy"], water: "high", seasons: ["kharif"],
+        en: { name: "Rice (Paddy)", tip: "Best in water-retaining soil with steady monsoon or canal irrigation." },
+        kn: { name: "ಭತ್ತ (Rice)", tip: "ನೀರು ನಿಲ್ಲುವ ಮಣ್ಣು ಮತ್ತು ಉತ್ತಮ ಮಳೆ/ನೀರಾವರಿಗೆ ಅತ್ಯುತ್ತಮ ಬೆಳೆ." },
+        hi: { name: "धान (Rice)", tip: "अच्छी जल-धारण क्षमता वाली मिट्टी और पर्याप्त सिंचाई में सर्वोत्तम।" }
+      },
+      {
+        emoji: "🌽", ph: [6.0, 7.5], temp: [20, 32], soils: ["loamy", "black", "red"], water: "medium", seasons: ["kharif", "rabi"],
+        en: { name: "Maize (Corn)", tip: "High-yielding crop; watch early for Fall Armyworm in the whorls." },
+        kn: { name: "ಮೆಕ್ಕೆಜೋಳ (Maize)", tip: "ಹೆಚ್ಚು ಇಳುವರಿ ನೀಡುವ ಬೆಳೆ; ಆರಂಭದಲ್ಲೇ ಸೈನಿಕ ಹುಳುವಿನ ಬಗ್ಗೆ ಎಚ್ಚರವಿರಲಿ." },
+        hi: { name: "मक्का (Maize)", tip: "अधिक उपज वाली फसल; शुरुआती अवस्था में फॉल आर्मीवर्म की जांच करें।" }
+      },
+      {
+        emoji: "🌿", ph: [6.0, 7.5], temp: [12, 24], soils: ["loamy", "black", "clay"], water: "medium", seasons: ["rabi"],
+        en: { name: "Wheat", tip: "Thrives in cool winter weather with 4–5 timely irrigations." },
+        kn: { name: "ಗೋಧಿ (Wheat)", tip: "ತಂಪಾದ ಚಳಿಗಾಲದಲ್ಲಿ ಮತ್ತು 4–5 ಸಮಯೋಚಿತ ನೀರಾವರಿಯಲ್ಲಿ ಚೆನ್ನಾಗಿ ಬೆಳೆಯುತ್ತದೆ." },
+        hi: { name: "गेहूँ (Wheat)", tip: "ठंडे मौसम और 4–5 समय पर सिंचाई में बेहतरीन पैदावार मिलती है।" }
+      },
+      {
+        emoji: "☁️", ph: [6.0, 8.0], temp: [24, 36], soils: ["black", "loamy"], water: "medium", seasons: ["kharif"],
+        en: { name: "Cotton", tip: "Suited for deep black soils; ensure good drainage to prevent root rot." },
+        kn: { name: "ಹತ್ತಿ (Cotton)", tip: "ಆಳವಾದ ಕಪ್ಪು ಮಣ್ಣಿಗೆ ಸೂಕ್ತ; ನೀರು ನಿಲ್ಲದಂತೆ ಬಸಿಗಾಲುವೆ ವ್ಯವಸ್ಥೆ ಮಾಡಿ." },
+        hi: { name: "कपास (Cotton)", tip: "गहरी काली मिट्टी के लिए उपयुक्त; जलजमाव से बचाव ज़रूरी है।" }
+      },
+      {
+        emoji: "🎋", ph: [6.0, 7.5], temp: [22, 34], soils: ["loamy", "black"], water: "high", seasons: ["kharif", "zaid"],
+        en: { name: "Sugarcane", tip: "Long-duration cash crop requiring assured water and fertile soil." },
+        kn: { name: "ಕಬ್ಬು (Sugarcane)", tip: "ಹೆಚ್ಚು ನೀರು ಮತ್ತು ಫಲವತ್ತಾದ ಮಣ್ಣು ಬಯಸುವ ದೀರ್ಘಾವಧಿಯ ವಾಣಿಜ್ಯ ಬೆಳೆ." },
+        hi: { name: "गन्ना (Sugarcane)", tip: "उपजाऊ मिट्टी और नियमित सिंचाई चाहने वाली नकदी फसल।" }
+      },
+      {
+        emoji: "🥜", ph: [5.5, 7.0], temp: [22, 32], soils: ["red", "sandy", "loamy"], water: "low", seasons: ["kharif", "zaid"],
+        en: { name: "Groundnut", tip: "Performs well in light, well-drained soil; naturally fixes nitrogen." },
+        kn: { name: "ಶೇಂಗಾ (Groundnut)", tip: "ಹಗುರವಾದ ಕೆಂಪು/ಮರಳು ಮಣ್ಣಿನಲ್ಲಿ ಉತ್ತಮ; ಮಣ್ಣಿಗೆ ನೈಸರ್ಗಿಕ ಸಾರಜನಕ ಸೇರಿಸುತ್ತದೆ." },
+        hi: { name: "मूंगफली (Groundnut)", tip: "हल्की व अच्छी जल निकासी वाली मिट्टी में उत्तम; मिट्टी की उर्वरता बढ़ाती है।" }
+      },
+      {
+        emoji: "🫘", ph: [5.8, 7.2], temp: [20, 32], soils: ["black", "loamy", "red"], water: "low", seasons: ["kharif"],
+        en: { name: "Soybean", tip: "Strong rainfed option that improves soil fertility for the next crop." },
+        kn: { name: "ಸೋಯಾಬೀನ್ (Soybean)", tip: "ಮಳೆ ಆಶ್ರಿತ ಉತ್ತಮ ಬೆಳೆ; ಮುಂದಿನ ಬೆಳೆಗೆ ಮಣ್ಣಿನ ಫಲವತ್ತತೆಯನ್ನು ಹೆಚ್ಚಿಸುತ್ತದೆ." },
+        hi: { name: "सोयाबीन (Soybean)", tip: "वर्षा आधारित बेहतरीन विकल्प, जो अगली फसल के लिए मिट्टी सुधारता है।" }
+      },
+      {
+        emoji: "🌾", ph: [6.0, 8.0], temp: [20, 35], soils: ["red", "sandy", "black"], water: "low", seasons: ["kharif", "rabi"],
+        en: { name: "Jowar (Sorghum)", tip: "Very drought-tolerant millet, ideal for low-rainfall areas." },
+        kn: { name: "ಜೋಳ (Jowar)", tip: "ಬರ ನಿರೋಧಕ ಸಿರಿಧಾನ್ಯ; ಕಡಿಮೆ ಮಳೆಯ ಪ್ರದೇಶಗಳಿಗೆ ಅತ್ಯಂತ ಸೂಕ್ತ." },
+        hi: { name: "ज्वार (Sorghum)", tip: "अत्यधिक सूखा-रोधी फसल; कम वर्षा वाले क्षेत्रों के लिए आदर्श।" }
+      },
+      {
+        emoji: "🍅", ph: [5.5, 7.0], temp: [18, 28], soils: ["loamy", "red", "black"], water: "medium", seasons: ["rabi", "kharif", "zaid"],
+        en: { name: "Tomato", tip: "High-profit vegetable crop; stake plants early to reduce blight risk." },
+        kn: { name: "ಟೊಮೆಟೊ (Tomato)", tip: "ಹೆಚ್ಚು ಲಾಭದಾಯಕ ತರಕಾರಿ; ಎಲೆ ರೋಗ ತಪ್ಪಿಸಲು ಗಿಡಗಳಿಗೆ ಆಧಾರ ಕಟ್ಟಿ." },
+        hi: { name: "टमाटर (Tomato)", tip: "अधिक मुनाफे वाली सब्जी; झुलसा रोग से बचने के लिए पौधों को सहारा दें।" }
+      }
+    ];
+
+    function renderPills(containerId, items, stateKey) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = Object.entries(items).map(([key, obj]) => `
+        <button type="button" class="pill-option ${state[stateKey] === key ? 'selected' : ''}"
+          onclick="selectOption('${stateKey}', '${key}')">
+          <span class="emoji">${obj.emoji}</span>
+          <span>${obj.label}</span>
+        </button>
+      `).join('');
+    }
+
+    function selectOption(key, value) {
+      state[key] = value;
+      refreshUI();
+    }
+
+    function setLanguage(lang) {
+      state.lang = lang;
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+      refreshUI();
+    }
+
+    function updateLive() {
+      document.getElementById('phVal').textContent = Number(document.getElementById('soilPh').value).toFixed(1);
+      document.getElementById('tempVal').textContent = document.getElementById('temp').value + '°C';
+      recommend();
+    }
+
+    function refreshUI() {
+      const t = i18n[state.lang];
+      document.getElementById('titleText').textContent = t.title;
+      document.getElementById('subtitleText').textContent = t.subtitle;
+      document.getElementById('inputHeading').textContent = t.inputHeading;
+      document.getElementById('liveTag').textContent = t.liveTag;
+      document.getElementById('phLabel').textContent = t.phLabel;
+      document.getElementById('tempLabel').textContent = t.tempLabel;
+      document.getElementById('soilTypeLabel').textContent = t.soilTypeLabel;
+      document.getElementById('waterLabel').textContent = t.waterLabel;
+      document.getElementById('seasonLabel').textContent = t.seasonLabel;
+      document.getElementById('resultsHeading').textContent = t.resultsHeading;
+      document.getElementById('matchBadge').textContent = t.matchBadge;
+
+      renderPills('soilGrid', t.soilTypes, 'soil');
+      renderPills('waterGrid', t.waterLevels, 'water');
+      renderPills('seasonGrid', t.seasons, 'season');
+      recommend();
+    }
+
+    function recommend() {
+      const ph = Number(document.getElementById('soilPh').value);
+      const temp = Number(document.getElementById('temp').value);
+      const t = i18n[state.lang];
+
+      const scored = crops.map((c) => {
+        let score = 0;
+        if (ph >= c.ph[0] && ph <= c.ph[1]) score += 25;
+        else score += Math.max(0, 25 - Math.min(Math.abs(ph - c.ph[0]), Math.abs(ph - c.ph[1])) * 12);
+
+        if (temp >= c.temp[0] && temp <= c.temp[1]) score += 25;
+        else score += Math.max(0, 25 - Math.min(Math.abs(temp - c.temp[0]), Math.abs(temp - c.temp[1])) * 3);
+
+        if (c.soils.includes(state.soil)) score += 20;
+        if (c.water === state.water) score += 15;
+        else if ((c.water === 'medium' && state.water !== 'low') || (c.water === 'low' && state.water === 'medium')) score += 7;
+
+        if (c.seasons.includes(state.season)) score += 15;
+        return { crop: c, score: Math.round(score) };
+      }).sort((a, b) => b.score - a.score).slice(0, 3);
+
+      document.getElementById('resultsContainer').innerHTML = scored.map((item, idx) => {
+        const info = item.crop[state.lang];
+        return `
+          <div class="result-card rank-${idx + 1}" style="animation-delay:${idx * 0.06}s">
+            <div class="result-top">
+              <div class="crop-identity">
+                <div class="crop-emoji">${item.crop.emoji}</div>
+                <div>
+                  <div class="rank-tag">#${idx + 1} • ${t.rankLabels[idx]}</div>
+                  <h3 class="crop-name">${info.name}</h3>
+                </div>
+              </div>
+              <div class="score-pill">${item.score}%</div>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${item.score}%"></div></div>
+            <div class="meta-chips">
+              <span class="chip">${t.idealPh}: ${item.crop.ph[0]}–${item.crop.ph[1]}</span>
+              <span class="chip">${t.idealTemp}: ${item.crop.temp[0]}–${item.crop.temp[1]}°C</span>
+            </div>
+            <p class="tip-box">${info.tip}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    refreshUI();
+  </script>
+</body>
+</html>
